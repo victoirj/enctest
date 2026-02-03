@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enctest-deploy
+  namespace: enctest
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: enctest
+  template:
+    metadata:
+      labels:
+        app: enctest
+    spec:
+      containers:
+      - name: cryptobenchmark
+        image: image-registry.openshift-image-registry.svc:5000/enctest/enctest:latest
+        resources:
+          requests:
+            cpu: "100m"        
+            memory: "512Mi" 
+          limits:
+            cpu: "100m"      
+            memory: "512Mi" 
+        env:
+        - name: WRITE_COUNT
+          value: "100"
+        - name: READ_COUNT
+          value: "100"
+        volumeMounts:
+        - name: test-data
+          mountPath: /data
+      volumes:
+      - name: test-data
+        persistentVolumeClaim:
+          claimName: crypto-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: crypto-pvc
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+

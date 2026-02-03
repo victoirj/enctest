@@ -1,0 +1,34 @@
+# Usage
+
+We have several endpoints deployed. The cycle consists of read as well as write. Endpoints available;
+
+/healthz: to see if up and running
+
+/raw: no encryption 
+
+/aes: aes algorithm
+
+/chacha: chacha algorithm
+
+How to check settings?
+See man.sh which extracts directly from the container. It gives an indication of throthling and use. You need to adapt the values for WRITE/READ_COUNT to the number of cycles you need to perform. Also resource limits/cpu can be changed, dependent on the outcome of the test. 
+For the best results, the RAW test should have a less as possible throthling.
+
+Paraeters:
+        resources:
+          requests:
+            cpu: "100m"        
+            memory: "512Mi" 
+          limits:
+            cpu: "100m"      
+            memory: "512Mi" 
+        env:
+        - name: WRITE_COUNT
+          value: "100"
+        - name: READ_COUNT
+          value: "100"
+
+
+Results:
+You will see the avg and sttdev for the operations read and writen (segregated and totals)
+{"algorithm":"AES","results":{"decrypt":{"avg":0.040862368742624916,"stddev":0.048353196214243443,"total":12.258710622787476},"encrypt":{"avg":0.04138735373814901,"stddev":0.04989058759510744,"total":12.416206121444702},"read":{"avg":6.255070368448894e-05,"stddev":6.250424207484079e-05,"total":0.01876521110534668},"reads":100,"sizes_bytes":[1024,524288,1048576],"total_encrypt_plus_write":{"avg":0.045052217642466225,"stddev":0.05230555487314684,"total":13.515665292739868},"write":{"avg":0.00366486390431722,"stddev":0.017163161301912293,"total":1.099459171295166},"writes":100}}
